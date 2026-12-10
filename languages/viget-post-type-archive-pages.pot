@@ -1,0 +1,84 @@
+# Copyright (C) 2026 Viget
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-10T20:28:31+00:00\n"
+"Project-Id-Version: Viget Post Type Archive Pages 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-post-type-archive-pages\n"
+"X-Domain: viget-post-type-archive-pages\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: viget-post-type-archive-pages.php:3
+msgid "Viget Post Type Archive Pages"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: viget-post-type-archive-pages.php:4
+msgid "https://github.com/vigetlabs/viget-post-type-archive-pages"
+msgstr ""
+
+#. Description of the plugin
+#: viget-post-type-archive-pages.php:5
+msgid "Lets editors manage a post type's archive as a page: its content, fields and address."
+msgstr ""
+
+#. Author of the plugin
+#: viget-post-type-archive-pages.php:9
+msgid "Viget"
+msgstr ""
+
+#. Author URI of the plugin
+#: viget-post-type-archive-pages.php:10
+msgid "https://www.viget.com/"
+msgstr ""
+
+#. translators: %s: Post type plural name.
+#: includes/class-admin.php:67
+#, php-format
+msgid "%s Archive Page"
+msgstr ""
+
+#: includes/class-admin.php:93
+msgid "Edit Page"
+msgstr ""
+
+#: includes/class-display.php:180
+msgid "Archive Page"
+msgstr ""
+
+#: includes/class-display.php:181
+msgid "Shows a post type archive with the content of the page assigned to it in Settings → Reading."
+msgstr ""
+
+#: includes/class-github-plugin-updater.php:237
+msgid "Latest version from GitHub"
+msgstr ""
+
+#: includes/class-github-plugin-updater.php:385
+msgid "No changelog available."
+msgstr ""
+
+#: includes/class-settings.php:86
+msgid "Archive Pages"
+msgstr ""
+
+#. translators: %s: Post type plural name.
+#: includes/class-settings.php:97
+#, php-format
+msgid "%s page"
+msgstr ""
+
+#: includes/class-settings.php:115
+msgid "Show a page’s content on a post type’s archive. The archive moves to the page’s address."
+msgstr ""
+
+#: includes/class-settings.php:131
+msgid "— Use the archive template —"
+msgstr ""

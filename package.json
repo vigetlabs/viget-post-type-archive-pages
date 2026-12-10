@@ -16,7 +16,7 @@
   "scripts": {
     "build": "wp-scripts build",
     "start": "wp-scripts start",
-    "lint:css": "wp-scripts lint-style",
+    "lint:css": "wp-scripts lint-style --allow-empty-input",
     "lint:js": "wp-scripts lint-js",
     "format": "wp-scripts format",
     "plugin-zip": "wp-scripts plugin-zip",
