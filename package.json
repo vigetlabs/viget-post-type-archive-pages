@@ -1,0 +1,45 @@
+{
+  "name": "viget-post-type-archive-pages",
+  "version": "1.0.0",
+  "description": "Lets editors manage a post type's archive as a page: its content, fields and address.",
+  "author": "Viget",
+  "license": "GPL-2.0-or-later",
+  "files": [
+    "build",
+    "includes",
+    "languages",
+    "viget-post-type-archive-pages.php",
+    "uninstall.php",
+    "readme.txt",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "wp-scripts build",
+    "start": "wp-scripts start",
+    "lint:css": "wp-scripts lint-style",
+    "lint:js": "wp-scripts lint-js",
+    "format": "wp-scripts format",
+    "plugin-zip": "wp-scripts plugin-zip",
+    "packages-update": "wp-scripts packages-update",
+    "env:start": "wp-env start",
+    "env:stop": "wp-env stop",
+    "test": "wp-env run tests-cli --env-cwd=wp-content/plugins/viget-post-type-archive-pages -- vendor/bin/phpunit -c phpunit.xml.dist",
+    "update-pot": "wp-env run cli wp i18n make-pot wp-content/plugins/viget-post-type-archive-pages wp-content/plugins/viget-post-type-archive-pages/languages/viget-post-type-archive-pages.pot --exclude=src,node_modules,tests,bin",
+    "version": "node bin/sync-version.js && git add viget-post-type-archive-pages.php readme.txt",
+    "postversion": "git push && git push --tags",
+    "release": "npm version"
+  },
+  "devDependencies": {
+    "@wordpress/env": "^11.15.0",
+    "@wordpress/scripts": "^35.0.0",
+    "typescript": "^6.0.3",
+    "webpack-remove-empty-scripts": "^1.1.1"
+  },
+  "dependencies": {
+    "@wordpress/block-editor": "^20.2.0",
+    "@wordpress/compose": "^8.9.0",
+    "@wordpress/data": "^10.56.0",
+    "@wordpress/element": "^8.8.0",
+    "@wordpress/hooks": "^4.56.0"
+  }
+}
