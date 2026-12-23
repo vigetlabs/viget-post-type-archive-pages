@@ -115,4 +115,16 @@ class CoreTest extends VGPTAP_TestCase {
 		$this->assertSame( self::POST_TYPE, vgptap()->get_post_type_for_page( $page_id ) );
 		$this->assertSame( '', vgptap()->get_post_type_for_page( $this->page() ) );
 	}
+
+	/**
+	 * WordPress keeps page_on_front after switching back to latest posts, and the page works as an archive page again.
+	 */
+	public function test_former_homepage_is_not_reserved() {
+		$page_id = $this->page();
+		$this->assign( [ self::POST_TYPE => $page_id ] );
+		update_option( 'show_on_front', 'posts' );
+		update_option( 'page_on_front', $page_id );
+
+		$this->assertSame( $page_id, vgptap()->get_page_id( self::POST_TYPE ) );
+	}
 }

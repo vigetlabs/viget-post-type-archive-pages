@@ -194,7 +194,10 @@ class Core {
 	 * @return int[]
 	 */
 	public function get_reserved_page_ids(): array {
-		return array_values( array_filter( [ (int) get_option( 'page_on_front' ), $this->get_page_id( 'post' ) ] ) );
+		// WordPress keeps page_on_front after switching back to "Your latest posts".
+		$front_id = 'page' === get_option( 'show_on_front' ) ? (int) get_option( 'page_on_front' ) : 0;
+
+		return array_values( array_filter( [ $front_id, $this->get_page_id( 'post' ) ] ) );
 	}
 
 	/**
