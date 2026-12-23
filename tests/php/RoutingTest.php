@@ -276,4 +276,15 @@ class RoutingTest extends VGPTAP_TestCase {
 
 		return $redirect;
 	}
+
+	/**
+	 * An archive page's sample permalink keeps the slug placeholder the editor needs.
+	 */
+	public function test_sample_permalink_keeps_placeholder() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$page_id = $this->page( [ 'post_name' => 'resources' ] );
+		$this->assign( [ self::POST_TYPE => $page_id ] );
+
+		$this->assertSame( [ home_url( '/%pagename%/' ), 'resources' ], get_sample_permalink( $page_id ) );
+	}
 }

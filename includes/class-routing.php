@@ -87,7 +87,7 @@ class Routing {
 		add_action( 'before_delete_post', [ $this, 'clear_paths_on_delete' ], 10, 2 );
 
 		// Link archive pages to their archives.
-		add_filter( 'page_link', [ $this, 'filter_page_link' ], 10, 2 );
+		add_filter( 'page_link', [ $this, 'filter_page_link' ], 10, 3 );
 		add_action( 'template_redirect', [ $this, 'redirect_page_to_archive' ] );
 
 		// Put archives back at their own paths.
@@ -251,12 +251,20 @@ class Routing {
 	/**
 	 * Links an archive page to its archive.
 	 *
+	 * Sample links stay as they are. They hold a placeholder for the slug, and
+	 * the editor only lets the slug be edited when it finds one.
+	 *
 	 * @param string $link    Page URL.
 	 * @param int    $page_id Page ID.
+	 * @param bool   $sample  Whether it's a sample permalink.
 	 *
 	 * @return string
 	 */
-	public function filter_page_link( string $link, int $page_id ): string {
+	public function filter_page_link( string $link, int $page_id, bool $sample = false ): string {
+		if ( $sample ) {
+			return $link;
+		}
+
 		$archive = $this->get_archive_link( $page_id );
 
 		return $archive ? $archive : $link;
