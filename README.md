@@ -21,7 +21,7 @@ The request stays the post type's archive. The main query, pagination, feeds, bo
 
 ## Features
 
-- A page dropdown per post type in **Settings → Reading**, beside core's Posts page. The front page, the Posts page, and a page already assigned elsewhere are rejected.
+- A page dropdown per post type in **Settings → Reading**, beside core's Posts page. Drafts are listed too, so an archive page can be set up before it's published. The front page, the Posts page, and a page already assigned elsewhere are rejected, with a message that says why.
 - The archive moves to the page's address, nested parents included, and follows the page when its slug or parent changes. The page's own URL 301s to the archive.
 - An **Archive Page** block template (header, Post Content, footer) that a theme can override with `templates/archive-page.html`.
 - Blocks after the listing read the page again, not the last listed post.

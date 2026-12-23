@@ -118,24 +118,97 @@ class Settings {
 	/**
 	 * Renders a post type's page dropdown.
 	 *
+	 * Lists unpublished pages too, so an archive page can be chosen before it's
+	 * published. The saved page is always listed, even in the trash. Without it,
+	 * the form would submit "none" and drop the assignment.
+	 *
 	 * @param array $args Field arguments, with `post_type` and `label_for`.
 	 *
 	 * @return void
 	 */
 	public function render_page_field( array $args ): void {
-		wp_dropdown_pages(
+		$saved_id = vgptap()->get_saved_assignments()[ $args['post_type'] ] ?? 0;
+
+		// Not hierarchical, which would leave out pages whose parent isn't listed. The walker still indents.
+		$pages = get_pages(
 			[
-				'name'              => esc_attr( self::OPTION_NAME . '[' . $args['post_type'] . ']' ),
-				'id'                => esc_attr( $args['label_for'] ),
-				'selected'          => (int) vgptap()->get_page_id( $args['post_type'] ),
-				'show_option_none'  => esc_html__( '— Use the archive template —', 'viget-post-type-archive-pages' ),
-				'option_none_value' => '0',
+				'hierarchical' => false,
+				'post_status'  => [ 'publish', 'future', 'draft', 'pending', 'private' ],
 			]
 		);
+		$pages = $pages ? $pages : [];
+		$saved = $saved_id ? get_post( $saved_id ) : null;
+
+		if ( $saved && 'page' === $saved->post_type && ! \in_array( $saved_id, wp_list_pluck( $pages, 'ID' ), true ) ) {
+			$pages[] = $saved;
+		}
+
+		add_filter( 'list_pages', [ $this, 'add_status_label' ], 10, 2 );
+
+		printf(
+			'<select name="%1$s" id="%2$s"><option value="0">%3$s</option>%4$s</select>',
+			esc_attr( self::OPTION_NAME . '[' . $args['post_type'] . ']' ),
+			esc_attr( $args['label_for'] ),
+			esc_html__( '— Use the archive template —', 'viget-post-type-archive-pages' ),
+			walk_page_dropdown_tree( $pages, 0, [ 'selected' => $saved_id ] ) // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- Core's walker escapes the options.
+		);
+
+		remove_filter( 'list_pages', [ $this, 'add_status_label' ] );
+
+		$note = $this->get_field_note( $saved_id );
+
+		if ( $note ) {
+			echo '<p class="description">' . esc_html( $note ) . '</p>';
+		}
+	}
+
+	/**
+	 * Adds an unpublished page's status to its name in the dropdown, such as "Resources (Draft)".
+	 *
+	 * @param string   $title Page title.
+	 * @param \WP_Post $page  Page.
+	 *
+	 * @return string
+	 */
+	public function add_status_label( string $title, \WP_Post $page ): string {
+		$status = 'publish' === $page->post_status ? null : get_post_status_object( $page->post_status );
+
+		/* translators: 1: Page title. 2: Page status, such as Draft. */
+		return $status ? sprintf( __( '%1$s (%2$s)', 'viget-post-type-archive-pages' ), $title, $status->label ) : $title;
+	}
+
+	/**
+	 * Gets a note for a post type's field when the archive won't be where its page suggests.
+	 *
+	 * @param int $page_id Saved page ID, or 0.
+	 *
+	 * @return string Note, or empty when there's nothing to say.
+	 */
+	public function get_field_note( int $page_id ): string {
+		$page = $page_id ? get_post( $page_id ) : null;
+
+		if ( ! $page ) {
+			return '';
+		}
+
+		if ( \in_array( $page_id, vgptap()->get_reserved_page_ids(), true ) ) {
+			return __( 'This page is now the homepage or Posts page, so the archive uses its template. It’s used here again if that changes.', 'viget-post-type-archive-pages' );
+		}
+
+		if ( ! is_post_publicly_viewable( $page ) ) {
+			return __( 'The archive uses its template until this page is published.', 'viget-post-type-archive-pages' );
+		}
+
+		return '';
 	}
 
 	/**
 	 * Keeps valid assignments: a page per post type, not the front page or Posts page, and not used twice.
+	 *
+	 * Only new choices are checked. An unchanged one is kept even when it isn't
+	 * in effect, such as when its page became the homepage, so it comes back
+	 * later. So is one for a post type that isn't registered right now. A
+	 * rejected choice leaves the saved one in place, and says why.
 	 *
 	 * @param mixed $input Raw input.
 	 *
@@ -146,19 +219,71 @@ class Settings {
 			return [];
 		}
 
-		$reserved  = vgptap()->get_reserved_page_ids();
-		$sanitized = [];
+		$saved      = vgptap()->get_saved_assignments();
+		$post_types = vgptap()->get_post_types();
+		$choices    = array_map( 'absint', array_intersect_key( $input, array_flip( $post_types ) ) );
+		$sanitized  = array_filter(
+			$choices,
+			fn( $page_id, $post_type ) => $page_id && ( $saved[ $post_type ] ?? 0 ) === $page_id && 'page' === get_post_type( $page_id ),
+			ARRAY_FILTER_USE_BOTH
+		);
 
-		foreach ( vgptap()->get_post_types() as $post_type ) {
-			$page_id = absint( $input[ $post_type ] ?? 0 );
-
-			if ( ! $page_id || 'page' !== get_post_type( $page_id ) || \in_array( $page_id, $reserved, true ) || \in_array( $page_id, $sanitized, true ) ) {
+		foreach ( array_diff_key( $choices, $sanitized ) as $post_type => $page_id ) {
+			if ( ! $page_id ) {
 				continue;
 			}
 
-			$sanitized[ $post_type ] = $page_id;
+			$error = $this->get_choice_error( $page_id, $sanitized );
+
+			if ( ! $error ) {
+				$sanitized[ $post_type ] = $page_id;
+				continue;
+			}
+
+			add_settings_error(
+				self::OPTION_NAME,
+				'vgptap_page_' . $post_type,
+				/* translators: 1: Post type plural name. 2: Reason. */
+				sprintf( __( '%1$s page not changed: %2$s', 'viget-post-type-archive-pages' ), get_post_type_object( $post_type )->labels->name, $error )
+			);
+
+			$saved_id = $saved[ $post_type ] ?? 0;
+
+			if ( $saved_id && ! \in_array( $saved_id, $sanitized, true ) ) {
+				$sanitized[ $post_type ] = $saved_id;
+			}
 		}
 
-		return $sanitized;
+		$inactive = array_filter( $saved, fn( $post_type ) => ! post_type_exists( $post_type ), ARRAY_FILTER_USE_KEY );
+
+		return $sanitized + array_diff( $inactive, array_filter( $sanitized ) );
+	}
+
+	/**
+	 * Gets why a page can't be chosen.
+	 *
+	 * @param int                $page_id Page ID.
+	 * @param array<string, int> $taken   Assignments already accepted.
+	 *
+	 * @return string Reason, or empty when it can be.
+	 */
+	private function get_choice_error( int $page_id, array $taken ): string {
+		if ( 'page' !== get_post_type( $page_id ) ) {
+			return __( 'the choice isn’t a page.', 'viget-post-type-archive-pages' );
+		}
+
+		$title = get_the_title( $page_id );
+
+		if ( \in_array( $page_id, vgptap()->get_reserved_page_ids(), true ) ) {
+			/* translators: %s: Page title. */
+			return sprintf( __( '“%s” is the homepage or Posts page.', 'viget-post-type-archive-pages' ), esc_html( $title ) );
+		}
+
+		if ( \in_array( $page_id, $taken, true ) ) {
+			/* translators: %s: Page title. */
+			return sprintf( __( '“%s” is already another post type’s archive page.', 'viget-post-type-archive-pages' ), esc_html( $title ) );
+		}
+
+		return '';
 	}
 }

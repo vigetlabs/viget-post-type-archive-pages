@@ -47,11 +47,13 @@ abstract class VGPTAP_TestCase extends WP_UnitTestCase {
 	}
 
 	/**
-	 * Resets the cached paths and the page shown, which live on singletons for a request.
+	 * Resets the cached paths, the page shown and settings errors, which last for a request.
 	 *
 	 * @return void
 	 */
 	protected function reset_state(): void {
+		$GLOBALS['wp_settings_errors'] = []; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
+
 		$this->set_private( Routing::get_instance(), 'paths', null );
 		$this->set_private( Routing::get_instance(), 'paths_rebuilt', false );
 		$this->set_private( Display::get_instance(), 'page', null );

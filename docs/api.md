@@ -24,6 +24,10 @@ The post type a page is the archive page for, or an empty string.
 
 The saved assignments, `[ post_type => page_id ]`, minus any that match the front page or Posts page.
 
+### `get_saved_assignments(): array<string, int>`
+
+The assignments exactly as saved, including ones that aren't in effect, such as a page that became the front page.
+
 ### `get_reserved_page_ids(): int[]`
 
 The front page and Posts page, which can't be archive pages.

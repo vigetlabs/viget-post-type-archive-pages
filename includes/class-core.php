@@ -155,18 +155,23 @@ class Core {
 	 * @return array<string, int>
 	 */
 	public function get_assignments(): array {
-		$value = get_option( self::OPTION_NAME, [] );
-
-		if ( ! \is_array( $value ) ) {
-			return [];
-		}
-
 		$reserved = $this->get_reserved_page_ids();
 
 		return array_filter(
-			array_map( 'intval', $value ),
+			$this->get_saved_assignments(),
 			fn( $page_id ) => $page_id && ! \in_array( $page_id, $reserved, true )
 		);
+	}
+
+	/**
+	 * Gets the page assignments exactly as saved, including ones that aren't in effect.
+	 *
+	 * @return array<string, int>
+	 */
+	public function get_saved_assignments(): array {
+		$value = get_option( self::OPTION_NAME, [] );
+
+		return \is_array( $value ) ? array_map( 'intval', $value ) : [];
 	}
 
 	/**
