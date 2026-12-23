@@ -196,4 +196,25 @@ class SettingsTest extends VGPTAP_TestCase {
 
 		return ob_get_clean();
 	}
+
+	/**
+	 * The field says so when the permalink structure puts the archive somewhere other than the page's address.
+	 */
+	public function test_field_note_for_permalink_front() {
+		$page_id = $this->page( [ 'post_name' => 'library' ] );
+		$this->assign( [ self::POST_TYPE => $page_id ] );
+
+		$this->set_permalink_structure( '/%postname%/' );
+		$this->register_again();
+		$this->assertSame( '', vgptap()->settings->get_field_note( self::POST_TYPE, $page_id ) );
+
+		$this->set_permalink_structure( '/blog/%postname%/' );
+		$this->register_again();
+		$note = vgptap()->settings->get_field_note( self::POST_TYPE, $page_id );
+		$this->assertStringContainsString( home_url( '/blog/library/' ) . ', not /library/', $note );
+		$this->assertStringContainsString( 'start with /blog/', $note );
+
+		get_post_type_object( self::POST_TYPE )->rewrite['with_front'] = false;
+		$this->assertSame( '', vgptap()->settings->get_field_note( self::POST_TYPE, $page_id ) );
+	}
 }

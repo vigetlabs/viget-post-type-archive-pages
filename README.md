@@ -74,6 +74,7 @@ Things to know:
 - Nothing is inserted automatically. An assigned page without a Query Loop shows only its own content.
 - The editor preview fix loads when an assigned page is opened. If the editor was open when the page was assigned, reload it.
 - Core still shows "Cannot inherit the current template query when placed inside the singular content" on the Query Loop. Core only knows the block is inside a page; on the site, the listing uses the archive's query.
+- If permalinks start with something, such as `/blog/%postname%/`, WordPress puts it before the archive's address too: a "Library" page gives `/blog/library/`. Register the post type with `'rewrite' => [ 'with_front' => false ]` to serve the archive at `/library/`. That also takes `/blog/` off the post type's single posts, so the plugin leaves the choice to you, and Settings → Reading points it out.
 - Page Break blocks aren't supported on an archive page. Their page numbers would clash with the archive's.
 - Unpublished pages don't move the archive. Deactivating the plugin puts every archive back at its own path.
 

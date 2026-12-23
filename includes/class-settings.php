@@ -155,7 +155,7 @@ class Settings {
 
 		remove_filter( 'list_pages', [ $this, 'add_status_label' ] );
 
-		$note = $this->get_field_note( $saved_id );
+		$note = $this->get_field_note( $args['post_type'], $saved_id );
 
 		if ( $note ) {
 			echo '<p class="description">' . esc_html( $note ) . '</p>';
@@ -180,11 +180,14 @@ class Settings {
 	/**
 	 * Gets a note for a post type's field when the archive won't be where its page suggests.
 	 *
-	 * @param int $page_id Saved page ID, or 0.
+	 * @param string $post_type Post type slug.
+	 * @param int    $page_id   Saved page ID, or 0.
 	 *
 	 * @return string Note, or empty when there's nothing to say.
 	 */
-	public function get_field_note( int $page_id ): string {
+	public function get_field_note( string $post_type, int $page_id ): string {
+		global $wp_rewrite;
+
 		$page = $page_id ? get_post( $page_id ) : null;
 
 		if ( ! $page ) {
@@ -199,7 +202,21 @@ class Settings {
 			return __( 'The archive uses its template until this page is published.', 'viget-post-type-archive-pages' );
 		}
 
-		return '';
+		$object = get_post_type_object( $post_type );
+
+		// Core puts the permalink structure's opening part, such as /blog/, before archives but not pages.
+		if ( ! $object || empty( $object->rewrite['with_front'] ) || '/' . $wp_rewrite->root === $wp_rewrite->front ) {
+			return '';
+		}
+
+		return sprintf(
+			/* translators: 1: Archive URL. 2: Page path. 3: Start of the permalink structure. 4: Code. */
+			__( 'The archive is at %1$s, not /%2$s/, because permalinks start with %3$s. A developer can change this by registering the post type with %4$s in its rewrite settings.', 'viget-post-type-archive-pages' ),
+			get_post_type_archive_link( $post_type ),
+			get_page_uri( $page ),
+			$wp_rewrite->front,
+			"'with_front' => false"
+		);
 	}
 
 	/**

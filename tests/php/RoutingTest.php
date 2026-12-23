@@ -236,24 +236,6 @@ class RoutingTest extends VGPTAP_TestCase {
 	}
 
 	/**
-	 * Registers the post type again, as the next request would, so it picks up its page's path.
-	 *
-	 * @return void
-	 */
-	private function register_again(): void {
-		$this->reset_state();
-		unregister_post_type( self::POST_TYPE );
-		register_post_type(
-			self::POST_TYPE,
-			[
-				'public'      => true,
-				'has_archive' => true,
-			]
-		);
-		vgptap()->routing->flush_rewrite_rules();
-	}
-
-	/**
 	 * Runs the redirect, stopping before it exits.
 	 *
 	 * @return array|null Location and status, or null when nothing redirects.

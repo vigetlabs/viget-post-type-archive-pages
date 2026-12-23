@@ -61,6 +61,24 @@ abstract class VGPTAP_TestCase extends WP_UnitTestCase {
 	}
 
 	/**
+	 * Registers the post type again, as the next request would, so it picks up its page's path.
+	 *
+	 * @return void
+	 */
+	protected function register_again(): void {
+		$this->reset_state();
+		unregister_post_type( self::POST_TYPE );
+		register_post_type(
+			self::POST_TYPE,
+			[
+				'public'      => true,
+				'has_archive' => true,
+			]
+		);
+		vgptap()->routing->flush_rewrite_rules();
+	}
+
+	/**
 	 * Sets a private property.
 	 *
 	 * @param object $instance Object.
