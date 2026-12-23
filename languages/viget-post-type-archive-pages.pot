@@ -1,0 +1,153 @@
+# Copyright (C) 2026 Viget
+# This file is distributed under the GPL v2 or later.
+msgid ""
+msgstr ""
+"Content-Transfer-Encoding: 8bit\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"MIME-Version: 1.0\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"POT-Creation-Date: 2026-12-23T19:05:21+00:00\n"
+"Project-Id-Version: Viget Post Type Archive Pages 1.0.0\n"
+"Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/viget-post-type-archive-pages\n"
+"X-Domain: viget-post-type-archive-pages\n"
+"X-Generator: WP-CLI 3.0.1\n"
+
+#. Plugin Name of the plugin
+#: viget-post-type-archive-pages.php:3
+msgid "Viget Post Type Archive Pages"
+msgstr ""
+
+#. Plugin URI of the plugin
+#: viget-post-type-archive-pages.php:4
+msgid "https://github.com/vigetlabs/viget-post-type-archive-pages"
+msgstr ""
+
+#. Description of the plugin
+#: viget-post-type-archive-pages.php:5
+msgid "Lets editors manage a post type's archive as a page: its content, fields and address."
+msgstr ""
+
+#. Author of the plugin
+#: viget-post-type-archive-pages.php:9
+msgid "Viget"
+msgstr ""
+
+#. Author URI of the plugin
+#: viget-post-type-archive-pages.php:10
+msgid "https://www.viget.com/"
+msgstr ""
+
+#. translators: %s: Post type plural name.
+#: includes/class-admin.php:67
+#, php-format
+msgid "%s Archive Page"
+msgstr ""
+
+#: includes/class-admin.php:93
+msgid "Edit Page"
+msgstr ""
+
+#. translators: 1: Page title. 2: Post type plural name.
+#: includes/class-auto-assign.php:190
+#, php-format
+msgid "“%1$s” is now the archive page for %2$s, because it has the archive’s address."
+msgstr ""
+
+#: includes/class-auto-assign.php:237
+#: includes/class-auto-assign.php:346
+msgid "Change this in Settings → Reading"
+msgstr ""
+
+#: includes/class-auto-assign.php:262
+msgid "Notice after a save that made the page an archive page."
+msgstr ""
+
+#: includes/class-display.php:180
+msgid "Archive Page"
+msgstr ""
+
+#: includes/class-display.php:181
+msgid "Shows a post type archive with the content of the page assigned to it in Settings → Reading."
+msgstr ""
+
+#: includes/class-github-plugin-updater.php:237
+msgid "Latest version from GitHub"
+msgstr ""
+
+#: includes/class-github-plugin-updater.php:385
+msgid "No changelog available."
+msgstr ""
+
+#: includes/class-settings.php:96
+msgid "Archive Pages"
+msgstr ""
+
+#. translators: %s: Post type plural name.
+#: includes/class-settings.php:111
+#, php-format
+msgid "%s page"
+msgstr ""
+
+#: includes/class-settings.php:124
+msgid "New pages"
+msgstr ""
+
+#: includes/class-settings.php:137
+msgid "Show a page’s content on a post type’s archive. The archive moves to the page’s address."
+msgstr ""
+
+#: includes/class-settings.php:174
+msgid "— Use the archive template —"
+msgstr ""
+
+#: includes/class-settings.php:197
+msgid "Assign a page automatically when it’s published at an archive’s address"
+msgstr ""
+
+#: includes/class-settings.php:198
+msgid "Applies to post types that haven’t had a page. If you remove a page above, it stays removed."
+msgstr ""
+
+#. translators: 1: Page title. 2: Page status, such as Draft.
+#: includes/class-settings.php:214
+#, php-format
+msgid "%1$s (%2$s)"
+msgstr ""
+
+#: includes/class-settings.php:235
+msgid "This page is now the homepage or Posts page, so the archive uses its template. It’s used here again if that changes."
+msgstr ""
+
+#: includes/class-settings.php:239
+msgid "The archive uses its template until this page is published."
+msgstr ""
+
+#. translators: 1: Archive URL. 2: Page path. 3: Start of the permalink structure. 4: Code.
+#: includes/class-settings.php:251
+#, php-format
+msgid "The archive is at %1$s, not /%2$s/, because permalinks start with %3$s. A developer can change this by registering the post type with %4$s in its rewrite settings."
+msgstr ""
+
+#. translators: 1: Post type plural name. 2: Reason.
+#: includes/class-settings.php:317
+#, php-format
+msgid "%1$s page not changed: %2$s"
+msgstr ""
+
+#: includes/class-settings.php:342
+msgid "the choice isn’t a page."
+msgstr ""
+
+#. translators: %s: Page title.
+#: includes/class-settings.php:349
+#, php-format
+msgid "“%s” is the homepage or Posts page."
+msgstr ""
+
+#. translators: %s: Page title.
+#: includes/class-settings.php:354
+#, php-format
+msgid "“%s” is already another post type’s archive page."
+msgstr ""

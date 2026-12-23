@@ -10,6 +10,7 @@ module.exports = {
 
 	entry: {
 		editor: path.resolve( process.cwd(), 'src/js/editor.js' ),
+		notice: path.resolve( process.cwd(), 'src/js/notice.js' ),
 	},
 
 	plugins: [ ...defaultConfig.plugins, new RemoveEmptyScriptsPlugin() ],
