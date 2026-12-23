@@ -273,6 +273,11 @@ class Routing {
 	/**
 	 * Redirects an archive page's own URL to its archive. Previews stay put.
 	 *
+	 * When the archive's rewrite rule is missing, the archive's URL loads the
+	 * page. Redirecting would loop, so the page shows instead, and clearing the
+	 * paths has the next request flush the rules. The rule goes missing when
+	 * they're flushed while the plugin registering the post type is off.
+	 *
 	 * @return void
 	 */
 	public function redirect_page_to_archive(): void {
@@ -282,10 +287,45 @@ class Routing {
 
 		$archive = $this->get_archive_link( get_queried_object_id() );
 
-		if ( $archive ) {
-			wp_safe_redirect( $archive, 301 );
-			exit;
+		if ( ! $archive ) {
+			return;
 		}
+
+		if ( $this->is_requested_url( $archive ) ) {
+			$rule = 'index.php?post_type=' . vgptap()->get_post_type_for_page( get_queried_object_id() );
+
+			// Only when it's missing, so a URL that loads the page for another reason doesn't flush on every visit.
+			if ( ! \in_array( $rule, (array) get_option( 'rewrite_rules' ), true ) ) {
+				$this->clear_paths();
+			}
+
+			return;
+		}
+
+		wp_safe_redirect( $archive, 301 );
+		exit;
+	}
+
+	/**
+	 * Whether a URL is the one being requested, ignoring the request's query string and trailing slash.
+	 *
+	 * @param string $url URL.
+	 *
+	 * @return bool
+	 */
+	private function is_requested_url( string $url ): bool {
+		// With plain permalinks, every URL has the same path.
+		if ( wp_parse_url( $url, PHP_URL_QUERY ) ) {
+			return false;
+		}
+
+		$request = isset( $_SERVER['REQUEST_URI'] ) ? esc_url_raw( wp_unslash( $_SERVER['REQUEST_URI'] ) ) : '';
+		$paths   = array_map(
+			fn( $value ) => untrailingslashit( rawurldecode( (string) wp_parse_url( $value, PHP_URL_PATH ) ) ),
+			[ $url, $request ]
+		);
+
+		return $paths[0] === $paths[1];
 	}
 
 	/**

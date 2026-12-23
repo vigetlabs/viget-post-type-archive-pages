@@ -287,4 +287,27 @@ class RoutingTest extends VGPTAP_TestCase {
 
 		$this->assertSame( [ home_url( '/%pagename%/' ), 'resources' ], get_sample_permalink( $page_id ) );
 	}
+
+	/**
+	 * With the archive's rewrite rule missing, its URL shows the page instead of redirecting to itself, and the next request restores the rule.
+	 */
+	public function test_missing_rewrite_rule_does_not_loop() {
+		$this->set_permalink_structure( '/%postname%/' );
+		$page_id = $this->page( [ 'post_name' => 'library' ] );
+		$this->assign( [ self::POST_TYPE => $page_id ] );
+		$this->register_again();
+
+		$rules = array_filter( get_option( 'rewrite_rules' ), fn( $rule ) => ! str_contains( $rule, 'post_type=' . self::POST_TYPE ) );
+		update_option( 'rewrite_rules', $rules );
+		$GLOBALS['wp_rewrite']->rules = null;
+
+		$this->go_to( home_url( '/library/' ) );
+		$this->assertTrue( is_page( $page_id ) );
+		$this->assertNull( $this->catch_redirect() );
+		$this->assertFalse( get_option( Routing::PATHS_OPTION ) );
+
+		$this->register_again();
+		$this->go_to( home_url( '/library/' ) );
+		$this->assertTrue( is_post_type_archive( self::POST_TYPE ) );
+	}
 }
