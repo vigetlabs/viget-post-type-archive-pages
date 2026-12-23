@@ -72,16 +72,21 @@ class Editor {
 	}
 
 	/**
-	 * Enqueues the editor script when editing an archive page or the Posts page.
+	 * Enqueues the editor script when editing a page.
+	 *
+	 * It does nothing until the page is an archive page, which publishing can
+	 * make it while the editor is open.
 	 *
 	 * @return void
 	 */
 	public function enqueue_editor_assets(): void {
-		$post_type = $this->get_archive_post_type( get_post() );
+		$post = get_post();
 
-		if ( ! $post_type ) {
+		if ( ! $post || 'page' !== $post->post_type ) {
 			return;
 		}
+
+		$post_type = $this->get_archive_post_type( $post );
 
 		$asset_file = VGPTAP_PLUGIN_PATH . 'build/editor.asset.php';
 		$asset      = file_exists( $asset_file )

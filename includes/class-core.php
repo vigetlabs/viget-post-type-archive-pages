@@ -79,6 +79,13 @@ class Core {
 	public ?Editor $editor = null;
 
 	/**
+	 * Auto_Assign instance: assigns pages published at an archive's address.
+	 *
+	 * @var Auto_Assign|null
+	 */
+	public ?Auto_Assign $auto_assign = null;
+
+	/**
 	 * Get the singleton instance.
 	 *
 	 * @return Core
@@ -109,14 +116,16 @@ class Core {
 		require_once VGPTAP_PLUGIN_PATH . 'includes/class-settings.php';
 		require_once VGPTAP_PLUGIN_PATH . 'includes/class-admin.php';
 		require_once VGPTAP_PLUGIN_PATH . 'includes/class-editor.php';
+		require_once VGPTAP_PLUGIN_PATH . 'includes/class-auto-assign.php';
 		require_once VGPTAP_PLUGIN_PATH . 'includes/class-github-plugin-updater.php';
 
 		// Initialize dependencies.
-		$this->routing  = Routing::get_instance();
-		$this->display  = Display::get_instance();
-		$this->settings = Settings::get_instance();
-		$this->admin    = Admin::get_instance();
-		$this->editor   = Editor::get_instance();
+		$this->routing     = Routing::get_instance();
+		$this->display     = Display::get_instance();
+		$this->settings    = Settings::get_instance();
+		$this->admin       = Admin::get_instance();
+		$this->editor      = Editor::get_instance();
+		$this->auto_assign = Auto_Assign::get_instance();
 
 		// Check for plugin updates from GitHub releases.
 		new GitHub_Plugin_Updater( VGPTAP_PLUGIN_FILE, 'vigetlabs', 'viget-post-type-archive-pages' );
@@ -165,6 +174,8 @@ class Core {
 
 	/**
 	 * Gets the page assignments exactly as saved, including ones that aren't in effect.
+	 *
+	 * A 0 means someone removed the page, so none is assigned automatically.
 	 *
 	 * @return array<string, int>
 	 */

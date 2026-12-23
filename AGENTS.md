@@ -61,8 +61,9 @@ Follow `.github/PULL_REQUEST_TEMPLATE.md`. Fill in every section rather than lea
 
 ## How the feature fits together
 
-Read the "How it works" section of `README.md` before changing behavior. Three things are easy to break:
+Read the "How it works" section of `README.md` before changing behavior. Four things are easy to break:
 
 - **Archive paths are cached in the `vgptap_paths` option.** Anything new that can change an assigned page's path must call `Routing::clear_paths()`, or the archive stays at the old address until something else clears it.
 - **The page is put back after each Query Loop** (`Display::restore_page()`). Core restores the global `$post` after a block, not `$wp_query->post`. Removing this makes blocks after the listing read the first listed post.
 - **The editor script must run after core's Query Loop edit component** and read attributes fresh from the store. Core's Query Loop updates its own query on mount from stale attributes, and would undo an earlier change.
+- **A saved `0` isn't the same as no entry in `vgptap_pages`.** `0` means someone removed the page, so `Auto_Assign` leaves that post type alone. Settings → Reading submits `0` for every post type without a page, so `Settings::sanitize_settings()` only saves it when a page was removed.

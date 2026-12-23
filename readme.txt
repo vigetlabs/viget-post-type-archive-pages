@@ -18,6 +18,7 @@ The request stays the post type's archive, so the main query, pagination, feeds,
 = Features =
 
 * A page dropdown per post type in **Settings → Reading**.
+* A page published at an archive's address is assigned automatically, with a notice and a setting to turn it off.
 * The archive moves to the page's address and follows slug and parent changes. The page's own URL redirects to the archive.
 * An **Archive Page** block template a theme can override with `templates/archive-page.html`.
 * Blocks after the listing read the page, not the last listed post.

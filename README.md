@@ -22,6 +22,7 @@ The request stays the post type's archive. The main query, pagination, feeds, bo
 ## Features
 
 - A page dropdown per post type in **Settings → Reading**, beside core's Posts page. Drafts are listed too, so an archive page can be set up before it's published. The front page, the Posts page, and a page already assigned elsewhere are rejected, with a message that says why.
+- A page published at an archive's address is assigned to it automatically, with a notice. A checkbox in **Settings → Reading** turns this off.
 - The archive moves to the page's address, nested parents included, and follows the page when its slug or parent changes. The page's own URL 301s to the archive.
 - An **Archive Page** block template (header, Post Content, footer) that a theme can override with `templates/archive-page.html`.
 - Blocks after the listing read the page again, not the last listed post.
@@ -58,7 +59,7 @@ composer require viget/viget-post-type-archive-pages
    ```
 
 2. **Create and publish a page (editor)**, for example "Resources". Its slug becomes the archive's address.
-3. **Assign it (editor)** in **Settings → Reading → Archive Pages**.
+3. **Assign it (editor)** in **Settings → Reading → Archive Pages**. If the page's address is already the archive's, publishing it does this for you.
 4. **Add the listing (editor).** Insert a core Query Loop where the posts should go. Any layout works: a plain insert, "Start blank" or a pattern. Leave **Query type** on **Default**, which is what makes it list the archive's posts. A Query Loop set to **Custom** lists whatever its own settings say, which suits secondary loops like "Featured".
 
 **For the blog:** skip steps 1 and 3. Set core's Posts page as usual, with a static homepage, and add a Query Loop to it. Until the Posts page has one, the blog keeps the theme's template, so sites with an empty Posts page don't change.
@@ -72,15 +73,18 @@ $page = vgptap()->get_current_page();
 Things to know:
 
 - Nothing is inserted automatically. An assigned page without a Query Loop shows only its own content.
-- The editor preview fix loads when an assigned page is opened. If the editor was open when the page was assigned, reload it.
+- If a page is assigned in the settings while it's open in the editor, reload the editor to see the right posts in its Query Loop. Pages assigned by publishing update on their own.
 - Core still shows "Cannot inherit the current template query when placed inside the singular content" on the Query Loop. Core only knows the block is inside a page; on the site, the listing uses the archive's query.
 - If permalinks start with something, such as `/blog/%postname%/`, WordPress puts it before the archive's address too: a "Library" page gives `/blog/library/`. Register the post type with `'rewrite' => [ 'with_front' => false ]` to serve the archive at `/library/`. That also takes `/blog/` off the post type's single posts, so the plugin leaves the choice to you, and Settings → Reading points it out.
 - Page Break blocks aren't supported on an archive page. Their page numbers would clash with the archive's.
+- Pages are assigned automatically only when they're published, or when a published page's slug or parent changes. Pages that were already at an archive's address when the plugin was activated stay as they are until you assign them. If someone removes a post type's page in the settings, nothing is assigned to it automatically again.
 - Unpublished pages don't move the archive. Deactivating the plugin puts every archive back at its own path.
 
 ## How it works
 
 **The archive is served at the page's address** (`Routing`). A `register_post_type_args` filter sets each post type's `has_archive` to its page's path. Paths are stored in an autoloaded option, so normal requests make no extra queries. The option is cleared whenever a path could change: assignments, the front page or Posts page settings, or an assigned page (or one above it) changing slug, parent or status, or being deleted. The next request rebuilds it and flushes rewrite rules once. Links to the page (menus, the editor's View link, sitemaps) return the archive URL, and the page's own URL 301s there.
+
+**Pages at an archive's address are assigned on publish** (`Auto_Assign`). WordPress shows the archive at that address, so the page couldn't be reached otherwise. `wp_after_insert_post` compares the page's address with each archive's. Removing a page in the settings saves `0` for its post type, which is how the plugin knows not to assign one again; a post type that never had a page has no entry. The notice shows on the next admin screen. The block editor hides admin notices, so there it comes back with the save's REST response (`vgptap_notice`) and `src/js/notice.js` shows it.
 
 **The page becomes the current post** (`Display`). Early on `template_redirect`, the assigned page becomes the global `$post` and the main query's `post`, and `setup_postdata()` runs for it. It's used only when published, or in a preview by someone who can edit it. The **Archive Page** template goes first in the hierarchy only when a page is shown, so archives without one keep their usual template.
 

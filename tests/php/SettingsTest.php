@@ -217,4 +217,17 @@ class SettingsTest extends VGPTAP_TestCase {
 		get_post_type_object( self::POST_TYPE )->rewrite['with_front'] = false;
 		$this->assertSame( '', vgptap()->settings->get_field_note( self::POST_TYPE, $page_id ) );
 	}
+
+	/**
+	 * Saving keeps the assignment of a post type that vgptap_post_types leaves out, since it has no field.
+	 */
+	public function test_sanitize_keeps_filtered_post_type() {
+		$page_id = $this->page();
+		$this->assign( [ self::POST_TYPE => $page_id ] );
+		add_filter( 'vgptap_post_types', '__return_empty_array' );
+
+		$this->assertSame( [ self::POST_TYPE => $page_id ], vgptap()->settings->sanitize_settings( [] ) );
+
+		remove_filter( 'vgptap_post_types', '__return_empty_array' );
+	}
 }

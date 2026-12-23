@@ -26,7 +26,7 @@ The saved assignments, `[ post_type => page_id ]`, minus any that match the fron
 
 ### `get_saved_assignments(): array<string, int>`
 
-The assignments exactly as saved, including ones that aren't in effect, such as a page that became the front page.
+The assignments exactly as saved, including ones that aren't in effect, such as a page that became the front page. A `0` means someone removed the page, so none is assigned automatically.
 
 ### `get_reserved_page_ids(): int[]`
 
@@ -38,7 +38,7 @@ Post types that can have an archive page: public, not built in, with `has_archiv
 
 ### Properties
 
-`vgptap()->routing`, `->display`, `->settings`, `->admin` and `->editor` hold the other classes' instances.
+`vgptap()->routing`, `->display`, `->settings`, `->admin`, `->editor` and `->auto_assign` hold the other classes' instances.
 
 ### Constants
 
@@ -47,6 +47,7 @@ Post types that can have an archive page: public, not built in, with `has_archiv
 | `Core::OPTION_NAME` | `vgptap_pages` |
 | `Core::TEMPLATE` | `archive-page` |
 | `Routing::PATHS_OPTION` | `vgptap_paths` |
+| `Auto_Assign::OPTION_NAME` | `vgptap_auto_assign` |
 
 ## `Routing`
 
@@ -61,6 +62,12 @@ The archive URL for an archive page, or an empty string.
 ### `clear_paths(): void`
 
 Deletes the stored paths, so the next request rebuilds them and flushes rewrite rules. Call it after changing something the plugin doesn't watch that moves a page, such as a direct database update.
+
+## `Auto_Assign`
+
+### `is_enabled(): bool`
+
+Whether pages published at an archive's address are assigned automatically. On by default.
 
 ## Filters
 

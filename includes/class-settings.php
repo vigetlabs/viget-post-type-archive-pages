@@ -81,11 +81,25 @@ class Settings {
 			]
 		);
 
+		register_setting(
+			'reading',
+			Auto_Assign::OPTION_NAME,
+			[
+				'type'              => 'integer',
+				'sanitize_callback' => [ $this, 'sanitize_auto_assign' ],
+				'default'           => 1,
+			]
+		);
+
 		add_settings_section(
 			self::SECTION,
 			esc_html__( 'Archive Pages', 'viget-post-type-archive-pages' ),
 			[ $this, 'render_section' ],
-			'reading'
+			'reading',
+			[
+				'before_section' => '<div id="' . self::SECTION . '">',
+				'after_section'  => '</div>',
+			]
 		);
 
 		foreach ( $post_types as $post_type ) {
@@ -104,6 +118,14 @@ class Settings {
 				]
 			);
 		}
+
+		add_settings_field(
+			Auto_Assign::OPTION_NAME,
+			esc_html__( 'New pages', 'viget-post-type-archive-pages' ),
+			[ $this, 'render_auto_assign_field' ],
+			'reading',
+			self::SECTION
+		);
 	}
 
 	/**
@@ -160,6 +182,21 @@ class Settings {
 		if ( $note ) {
 			echo '<p class="description">' . esc_html( $note ) . '</p>';
 		}
+	}
+
+	/**
+	 * Renders the checkbox for assigning pages automatically.
+	 *
+	 * @return void
+	 */
+	public function render_auto_assign_field(): void {
+		printf(
+			'<label><input type="checkbox" name="%1$s" value="1"%2$s> %3$s</label><p class="description">%4$s</p>',
+			esc_attr( Auto_Assign::OPTION_NAME ),
+			checked( vgptap()->auto_assign->is_enabled(), true, false ),
+			esc_html__( 'Assign a page automatically when it’s published at an archive’s address', 'viget-post-type-archive-pages' ),
+			esc_html__( 'Applies to post types that haven’t had a page. If you remove a page above, it stays removed.', 'viget-post-type-archive-pages' )
+		);
 	}
 
 	/**
@@ -220,12 +257,24 @@ class Settings {
 	}
 
 	/**
+	 * Saves the checkbox as 1 or 0. Unchecked, the form submits nothing.
+	 *
+	 * @param mixed $value Raw value.
+	 *
+	 * @return int
+	 */
+	public function sanitize_auto_assign( $value ): int {
+		return $value ? 1 : 0;
+	}
+
+	/**
 	 * Keeps valid assignments: a page per post type, not the front page or Posts page, and not used twice.
 	 *
 	 * Only new choices are checked. An unchanged one is kept even when it isn't
 	 * in effect, such as when its page became the homepage, so it comes back
-	 * later. So is one for a post type that isn't registered right now. A
-	 * rejected choice leaves the saved one in place, and says why.
+	 * later. So is one for a post type without a field, such as one that isn't
+	 * registered right now. A rejected choice leaves the saved one in place, and
+	 * says why.
 	 *
 	 * @param mixed $input Raw input.
 	 *
@@ -247,6 +296,10 @@ class Settings {
 
 		foreach ( array_diff_key( $choices, $sanitized ) as $post_type => $page_id ) {
 			if ( ! $page_id ) {
+				// Every field without a page submits 0. Save it only when a page was removed, now or before.
+				if ( isset( $saved[ $post_type ] ) && ( ! $saved[ $post_type ] || get_post( $saved[ $post_type ] ) ) ) {
+					$sanitized[ $post_type ] = 0;
+				}
 				continue;
 			}
 
@@ -271,9 +324,9 @@ class Settings {
 			}
 		}
 
-		$inactive = array_filter( $saved, fn( $post_type ) => ! post_type_exists( $post_type ), ARRAY_FILTER_USE_KEY );
+		$without_field = array_diff_key( $saved, array_flip( $post_types ) );
 
-		return $sanitized + array_diff( $inactive, array_filter( $sanitized ) );
+		return $sanitized + array_diff( $without_field, array_filter( $sanitized ) );
 	}
 
 	/**

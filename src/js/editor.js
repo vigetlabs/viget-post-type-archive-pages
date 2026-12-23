@@ -23,9 +23,10 @@ import { store as blockEditorStore } from '@wordpress/block-editor';
 import { createHigherOrderComponent } from '@wordpress/compose';
 import { useDispatch, useSelect } from '@wordpress/data';
 import { useEffect } from '@wordpress/element';
-import { addFilter } from '@wordpress/hooks';
+import { addAction, addFilter } from '@wordpress/hooks';
 
-const { postType } = window.vgptapArchivePages || {};
+let postType = '';
+
 const SHARED_PARENTS = [ 'core/block', 'core/template-part' ];
 
 function QueryPostType( { clientId, attributes } ) {
@@ -84,10 +85,26 @@ const withArchivePostType = createHigherOrderComponent(
 	'withArchivePostType'
 );
 
-if ( postType ) {
+/**
+ * Starts previewing a post type in the page's inherited Query Loops.
+ *
+ * @param {string} archivePostType Post type slug, or empty when the page isn't an archive page.
+ */
+function previewPostType( archivePostType ) {
+	if ( ! archivePostType ) {
+		return;
+	}
+
+	postType = archivePostType;
+
 	addFilter(
 		'editor.BlockEdit',
 		'vgptap/query-post-type',
 		withArchivePostType
 	);
 }
+
+previewPostType( window.vgptapArchivePages?.postType );
+
+// Publishing the page made it an archive page. See notice.js.
+addAction( 'vgptap.assigned', 'vgptap/query-post-type', previewPostType );
