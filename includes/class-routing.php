@@ -80,6 +80,7 @@ class Routing {
 		foreach ( self::WATCHED_OPTIONS as $option ) {
 			add_action( 'add_option_' . $option, [ $this, 'clear_paths' ] );
 			add_action( 'update_option_' . $option, [ $this, 'clear_paths' ] );
+			add_action( 'delete_option_' . $option, [ $this, 'clear_paths' ] );
 		}
 
 		add_action( 'post_updated', [ $this, 'clear_paths_on_page_move' ], 10, 3 );

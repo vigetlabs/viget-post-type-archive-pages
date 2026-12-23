@@ -67,6 +67,18 @@ class RoutingTest extends VGPTAP_TestCase {
 	}
 
 	/**
+	 * Deleting the assignments clears the stored paths, so archives go back to their own.
+	 */
+	public function test_deleting_assignments_clears_paths() {
+		$this->assign( [ self::POST_TYPE => $this->page() ] );
+		update_option( Routing::PATHS_OPTION, [ self::POST_TYPE => 'old' ] );
+
+		delete_option( Core::OPTION_NAME );
+
+		$this->assertFalse( get_option( Routing::PATHS_OPTION ) );
+	}
+
+	/**
 	 * Changing the slug of a page above an archive page clears the stored paths.
 	 */
 	public function test_moving_a_parent_clears_paths() {
