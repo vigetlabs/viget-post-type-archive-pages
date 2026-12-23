@@ -74,6 +74,7 @@ Things to know:
 - Nothing is inserted automatically. An assigned page without a Query Loop shows only its own content.
 - The editor preview fix loads when an assigned page is opened. If the editor was open when the page was assigned, reload it.
 - Core still shows "Cannot inherit the current template query when placed inside the singular content" on the Query Loop. Core only knows the block is inside a page; on the site, the listing uses the archive's query.
+- Page Break blocks aren't supported on an archive page. Their page numbers would clash with the archive's.
 - Unpublished pages don't move the archive. Deactivating the plugin puts every archive back at its own path.
 
 ## How it works

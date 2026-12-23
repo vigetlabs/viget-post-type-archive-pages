@@ -194,4 +194,17 @@ class DisplayTest extends VGPTAP_TestCase {
 	public function test_template_is_registered() {
 		$this->assertTrue( WP_Block_Templates_Registry::get_instance()->is_registered( 'viget-post-type-archive-pages//' . Core::TEMPLATE ) );
 	}
+
+	/**
+	 * Content after a More block shows, before and after a Query Loop.
+	 */
+	public function test_content_after_more_shows() {
+		$this->visit_archive( [ 'post_content' => "Before\n<!--more-->\nAfter" ] );
+
+		$this->assertStringContainsString( 'After', get_the_content() );
+
+		do_blocks( self::QUERY_LOOP );
+
+		$this->assertStringContainsString( 'After', get_the_content() );
+	}
 }

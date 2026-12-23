@@ -253,11 +253,14 @@ class Display {
 	 * @return void
 	 */
 	private function make_global( \WP_Post $page ): void {
-		global $wp_query, $post;
+		global $wp_query, $post, $more;
 
 		$wp_query->post = $page;
 		$post           = $page; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 		setup_postdata( $page );
+
+		// Show content after a More block. Core does this for the queried page, but here the query is the post type's.
+		$more = 1; // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited
 	}
 
 	/**
